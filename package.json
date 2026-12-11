@@ -1,0 +1,41 @@
+{
+  "name": "wad_hw4",
+  "version": "1.0.0",
+  "description": "Web Application Development, Group X",
+  "homepage": "https://github.com/PartelA/WAD_HW4#readme",
+  "bugs": {
+    "url": "https://github.com/PartelA/WAD_HW4/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PartelA/WAD_HW4.git"
+  },
+  "main": "index.js",
+  "scripts": {
+    "server": "nodemon server/server.js",
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "nodemon": "^3.1.14",
+    "pg": "^8.23.1",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1",
+    "vuex": "^4.1.0"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "~5.0.0",
+    "@vue/cli-plugin-router": "~5.0.0",
+    "@vue/cli-plugin-vuex": "~5.0.0",
+    "@vue/cli-service": "~5.0.0"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "core-js@3.51.0": true
+  }
+}
