@@ -1,58 +1,121 @@
 <template>
   <div class="AllPosts">
-    <div id="post-list">
-    <h1>All Posts</h1>
-     <div class="container">
-    <button   @click="Logout" class="center">Logout</button>
-    </div>
-      <ul>
-        <div class="item" v-for="post in posts" :key="post.id">
-            <a class= 'singlepost' :href="'/api/apost/' + post.id">
-            <span class="title"> <b>Title:</b> {{ post.title }}  </span><br />
-            <span class="body"> <b>Body:</b> {{ post.body }} </span> <br />
-            <span class="url"> <b>Url:</b> {{ post.urllink }} </span> <br />
-          </a>
-        </div>
-      </ul>
-    </div>
+
+    <aside class="sidebar"></aside>
+
+    <main id="post-list">
+
+      <div class="top-buttons">
+        <button @click="Logout">Logout</button>
+      </div>
+
+      <div class="posts">
+        <router-link
+            class="item"
+            v-for="post in posts"
+            :key="post.id"
+            :to="'/api/apost/' + post.id"
+        >
+          <div class="date">
+            {{ formatDate(post.date) }}
+          </div>
+
+          <div class="body">
+            {{ post.body }}
+          </div>
+        </router-link>
+
+        <p v-if="posts.length === 0" class="empty">
+          No posts available.
+        </p>
+      </div>
+
+      <div class="bottom-buttons">
+        <button @click="$router.push('/api/addpost')">
+          Add post
+        </button>
+
+        <button @click="deleteAllPosts">
+          Delete all
+        </button>
+      </div>
+
+    </main>
+
+    <aside class="sidebar"></aside>
+
   </div>
 </template>
 
-
 <script>
-import auth from "../auth";
 export default {
   name: "AllPosts",
+
   data() {
     return {
-      posts: [],
-      authResult: auth.authenticated()
+      posts: []
     };
   },
+
   methods: {
     fetchPosts() {
-      fetch(`http://localhost:3000/api/posts/`)
-        .then((response) => response.json())
-        .then((data) => (this.posts = data))
-        .catch((err) => console.log(err.message));
+      fetch("http://localhost:3000/api/posts", {
+        credentials: "include"
+      })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch posts");
+        }
+        return response.json();
+      })
+      .then((data) => (this.posts = data))
+      .catch((err) => console.log(err.message));
     },
+
+    deleteAllPosts() {
+      fetch("http://localhost:3000/api/posts", {
+        method: "DELETE",
+        credentials: "include"
+      })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to delete posts");
+        }
+        return response.json();
+      })
+      .then(() => {
+        this.fetchPosts();
+      })
+      .catch((err) => console.log(err.message));
+    },
+
     Logout() {
       fetch("http://localhost:3000/auth/logout", {
-          credentials: 'include'
+        credentials: "include"
       })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to log out");
+        }
+        return response.json();
+      })
       .then((data) => {
         console.log(data);
-        console.log('jwt removed');
-        //console.log('jwt removed:' + auth.authenticated());
+        console.log("jwt removed");
         this.$router.push("/api/login");
       })
-      .catch((e) => {
-        console.log(e);
-        console.log("error logout");
+      .catch((err) => console.log(err.message));
+    },
+
+    formatDate(date) {
+      return new Date(date).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
       });
     }
   },
+
   mounted() {
     this.fetchPosts();
     console.log("mounted");
@@ -61,38 +124,102 @@ export default {
 </script>
 
 <style scoped>
-h1 {
-  font-size: 20px;
+.AllPosts {
+  display: grid;
+  grid-template-columns: 1fr 2.6fr 1fr;
+  gap: 20px;
+  max-width: 800px;
+  min-height: 450px;
+  margin: 15px auto;
+  padding: 0 10px;
 }
-a {
-  text-decoration: none;
+
+.sidebar {
+  background: #bfbfbf;
+  border-radius: 12px;
 }
-a:hover {
-  text-decoration: underline;
-}
-.item {
-  background: rgb(189, 212, 199);
-  margin-bottom: 5px;
-  padding: 3px 5px;
-  border-radius: 10px;
-}
+
 #post-list {
-  background: #6e8b97;
-  box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.2);
-  margin-bottom: 30px;
-  padding: 10px 20px;
-  margin: auto;
-  width: 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.item {
+  display: block;
+  background: #d9d9d9;
+  padding: 15px;
+  min-height: 100px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: black;
+  transition: background 0.2s;
+}
+
+.item:hover {
+  background: #c9c9c9;
+}
+
+.date {
+  text-align: right;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.body {
+  text-align: left;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.top-buttons {
+  display: flex;
+  justify-content: center;
+}
+
+.bottom-buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+button {
+  background: #91b4db;
+  border: none;
+  padding: 8px 25px;
+  color: black;
   border-radius: 20px;
+  cursor: pointer;
+  margin: 0;
+  font-weight: normal;
+  font-size: 14px;
+  letter-spacing: normal;
 }
-#post-list ul {
-  padding: 0;
+
+button:hover {
+  background: #789fc9;
 }
-#post-list li {
-  display: inline-block;
-  margin-right: 10px;
-  margin-top: 10px;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.7);
+
+.empty {
+  color: #777;
+  text-align: center;
+  padding: 30px;
+}
+
+@media (max-width: 600px) {
+  .AllPosts {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+  }
 }
 </style>

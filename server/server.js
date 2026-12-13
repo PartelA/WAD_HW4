@@ -11,7 +11,7 @@ const port = process.env.PORT || 3000;
 
 const app = express();
 
-app.use(cors({ origin: 'http://localhost:8080', credentials: true }));
+app.use(cors({ origin: 'http://localhost:3001', credentials: true }));
 
 app.use(express.json());
 app.use(cookieParser());
@@ -26,12 +26,18 @@ app.post('/api/posts', async(req, res) => {
     try {
         console.log("a post request has arrived");
         const post = req.body;
+
+        console.log("Received data:", post);
+
         const newpost = await pool.query(
-            "INSERT INTO posttable(title, body, urllink) values ($1, $2, $3)    RETURNING*", [post.title, post.body, post.urllink]
+            "INSERT INTO posttable(body) VALUES ($1) RETURNING *",
+            [post.body]
         );
-        res.json(newpost);
+
+        res.status(201).json(newpost.rows[0]);
     } catch (err) {
         console.error(err.message);
+        res.status(500).json({ error: err.message });
     }
 });
 
@@ -43,7 +49,8 @@ app.get('/api/posts', async(req, res) => {
         );
         res.json(posts.rows);
     } catch (err) {
-        console.error(err.message);
+    console.error(err.message);
+    res.status(500).json({ error: "Internal server error" });
     }
 });
 
@@ -54,9 +61,13 @@ app.get('/api/posts/:id', async(req, res) => {
         const posts = await pool.query(
             "SELECT * FROM posttable WHERE id = $1", [id]
         );
+        if (posts.rows.length === 0) {
+            return res.status(404).json({ error: "Post not found" });
+        }
         res.json(posts.rows[0]);
     } catch (err) {
-        console.error(err.message);
+    console.error(err.message);
+    res.status(500).json({ error: "Internal server error" });
     }
 });
 
@@ -64,13 +75,22 @@ app.put('/api/posts/:id', async(req, res) => {
     try {
         const { id } = req.params;
         const post = req.body;
+
         console.log("update request has arrived");
+
         const updatepost = await pool.query(
-            "UPDATE posttable SET (title, body, urllink) = ($2, $3, $4) WHERE id = $1 RETURNING*", [id, post.title, post.body, post.urllink]
+            "UPDATE posttable SET body = $2 WHERE id = $1 RETURNING *",
+            [id, post.body]
         );
-        res.json(updatepost);
+
+        if (updatepost.rows.length === 0) {
+            return res.status(404).json({ error: "Post not found" });
+        }
+
+        res.json(updatepost.rows[0]);
     } catch (err) {
         console.error(err.message);
+        res.status(500).json({ error: "Failed to update post" });
     }
 });
 
@@ -81,9 +101,26 @@ app.delete('/api/posts/:id', async(req, res) => {
         const deletepost = await pool.query(
             "DELETE FROM posttable WHERE id = $1 RETURNING*", [id]
         );
+        if (deletepost.rows.length === 0) {
+            return res.status(404).json({ error: "Post not found" });
+        }
         res.json(deletepost);
     } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: "Internal server error" });
+    }
+});
+
+app.delete('/api/posts', async(req, res) => {
+    try {
+        console.log("delete all posts request has arrived");
+
+        await pool.query("DELETE FROM posttable");
+
+        res.json({ message: "All posts deleted successfully" });
+    } catch (err) {
         console.error(err.message);
+        res.status(500).json({ error: "Failed to delete all posts" });
     }
 });
 

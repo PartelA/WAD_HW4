@@ -1,5 +1,3 @@
-require('dotenv').config();
-
 const Pool = require('pg').Pool;
 
 const pool = new Pool({
@@ -13,9 +11,8 @@ const pool = new Pool({
 
 const execute = async(query1, query2) => {
     try {
-        await pool.connect(); // gets connection
-        await pool.query(query1); // sends queries
-        await pool.query(query2); // sends queries
+        await pool.query(query1);
+        await pool.query(query2);
         return true;
     } catch (error) {
         console.error(error.stack);
@@ -25,10 +22,11 @@ const execute = async(query1, query2) => {
 
 const createTblQuery1 = `
     CREATE TABLE IF NOT EXISTS "posttable" (
-	    "id" SERIAL PRIMARY KEY,         
-	    "title" VARCHAR(200) NOT NULL,
-	    "body" VARCHAR(200) NOT NULL,
-        "urllink" VARCHAR(200)  
+        "id" SERIAL PRIMARY KEY,
+        "title" VARCHAR(200),
+        "body" VARCHAR(200) NOT NULL,
+        "urllink" VARCHAR(200),
+        "date" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );`;
 
 const createTblQuery2 = `
