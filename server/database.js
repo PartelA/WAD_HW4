@@ -1,12 +1,13 @@
+require('dotenv').config();
+
 const Pool = require('pg').Pool;
 
-// this code will work and a table will be created if you have already created the "testWad" database.
 const pool = new Pool({
-    user: "postgres",
-    password: "Audience2-Genetics4-Tibia8-Lair8-Studied4", // Enter your password here
-    database: "testWad", //Try to use the same name for your database
-    host: "localhost",
-    port: "5432"
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT)
 });
 
 
