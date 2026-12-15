@@ -1,12 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import AllPosts from "../views/AllPosts.vue";
 import APost from "../views/APost.vue";
 import AddPost from "../views/AddPost.vue";
 import SignUp from "../views/SignUp.vue";
 import LogIn from "../views/LogIn.vue";
+import Contacts from "../views/Contacts.vue";
 import auth from "../auth";
 
-
+// Sends the user to the login page if they are not logged in
+const requireLogin = async () => {
+    if (!(await auth.authenticated())) return '/api/login';
+};
 
 const routes = [{
         path: '/',
@@ -14,40 +17,19 @@ const routes = [{
         alias: '/api/allposts',
         component: () =>
             import ("../views/AllPosts.vue"),
-        beforeEnter: async(to, from, next) => {
-            let authResult = await auth.authenticated();
-            if (!authResult) {
-                next('/api/login');
-            } else {
-                next();
-            }
-        }
+        beforeEnter: requireLogin
     },
     {
         path: "/api/apost/:id",
         name: "APost",
         component: APost,
-        beforeEnter: async(to, from, next) => {
-            let authResult = await auth.authenticated();
-            if (!authResult) {
-                next('/api/login');
-            } else {
-                next();
-            }
-        }
+        beforeEnter: requireLogin
     },
     {
         path: "/api/addpost",
         name: "AddPost",
         component: AddPost,
-        beforeEnter: async(to, from, next) => {
-            let authResult = await auth.authenticated();
-            if (!authResult) {
-                next('/api/login');
-            } else {
-                next();
-            } 
-        }
+        beforeEnter: requireLogin
     },
     {
         path: "/api/signup",
@@ -59,9 +41,14 @@ const routes = [{
         name: "LogIn",
         component: LogIn,
     },
-    { //will route to AllPosts view if none of the previous routes apply
-        path: "/api/login:catchAll(.*)",
-        redirect: "/api/login"
+    {
+        path: "/contacts",
+        name: "Contacts",
+        component: Contacts
+    },
+    { // Sends any unknown URL to the home page (or to login if not logged in)
+        path: "/:catchAll(.*)",
+        redirect: "/"
     }
 ]
 

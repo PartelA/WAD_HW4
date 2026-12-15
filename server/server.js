@@ -22,6 +22,19 @@ const generateJWT = (id) => {
     return jwt.sign({ id }, secret, { expiresIn: maxAge })
 }
 
+// Lets a request through only if it has a valid JWT cookie
+const requireAuth = (req, res, next) => {
+    try {
+        jwt.verify(req.cookies.jwt, secret);
+        next();
+    } catch (err) {
+        res.status(401).json({ error: "Not authenticated" });
+    }
+};
+
+// Protects all post routes below
+app.use('/api/posts', requireAuth);
+
 app.post('/api/posts', async(req, res) => {
     try {
         console.log("a post request has arrived");
@@ -45,7 +58,7 @@ app.get('/api/posts', async(req, res) => {
     try {
         console.log("get posts request has arrived");
         const posts = await pool.query(
-            "SELECT * FROM posttable"
+            "SELECT * FROM posttable ORDER BY date DESC"
         );
         res.json(posts.rows);
     } catch (err) {
@@ -131,6 +144,10 @@ app.post('/auth/signup', async(req, res) => {
         //console.log(req.body);
         const { email, password } = req.body;
 
+        // Makes sure that the email is not already registered
+        const existingUser = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+        if (existingUser.rows.length > 0) return res.status(409).json({ error: "User already exists" });
+
         const salt = await bcrypt.genSalt(); //  generates the salt, i.e., a random string
         const bcryptPassword = await bcrypt.hash(password, salt) // hash the password and the salt 
         const authUser = await pool.query( // insert the user and the hashed password into the database
@@ -148,7 +165,7 @@ app.post('/auth/signup', async(req, res) => {
             .send;
     } catch (err) {
         console.error(err.message);
-        res.status(400).send(err.message);
+        res.status(400).json({ error: err.message });
     }
 });
 
@@ -158,9 +175,10 @@ app.post('/auth/login', async(req, res) => {
         console.log("a login request has arrived");
         const { email, password } = req.body;
         const user = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
-        if (user.rows.length === 0) return res.status(401).json({ error: "User is not registered" });
+        // Same message for both cases, so the page doesn't reveal which emails are registered
+        if (user.rows.length === 0) return res.status(401).json({ error: "Invalid email or password" });
         const validPassword = await bcrypt.compare(password, user.rows[0].password);
-        if (!validPassword) return res.status(401).json({ error: "Incorrect password" });
+        if (!validPassword) return res.status(401).json({ error: "Invalid email or password" });
         const token = await generateJWT(user.rows[0].id);
         res
             .status(201)

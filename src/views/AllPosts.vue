@@ -126,42 +126,40 @@ export default {
 <style scoped>
 .AllPosts {
   display: grid;
-  grid-template-columns: 1fr 2.6fr 1fr;
-  gap: 20px;
-  max-width: 800px;
-  min-height: 450px;
-  margin: 15px auto;
-  padding: 0 10px;
+  grid-template-columns: 1fr 3fr 1fr;
+  gap: 12px;
+  min-height: 400px;
 }
 
 .sidebar {
   background: #bfbfbf;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 #post-list {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .posts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
 }
 
 .item {
   display: block;
   background: #d9d9d9;
-  padding: 15px;
-  min-height: 100px;
-  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 70px;
+  border-radius: 10px;
   text-decoration: none;
   color: black;
-  transition: background 0.2s;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
 }
 
 .item:hover {
@@ -170,19 +168,13 @@ export default {
 
 .date {
   text-align: right;
-  font-size: 13px;
-  margin-bottom: 20px;
+  font-size: 12px;
+  margin-bottom: 15px;
 }
 
 .body {
   text-align: left;
-  font-size: 15px;
   overflow-wrap: anywhere;
-}
-
-.top-buttons {
-  display: flex;
-  justify-content: center;
 }
 
 .bottom-buttons {
@@ -190,30 +182,12 @@ export default {
   justify-content: space-between;
 }
 
-button {
-  background: #91b4db;
-  border: none;
-  padding: 8px 25px;
-  color: black;
-  border-radius: 20px;
-  cursor: pointer;
-  margin: 0;
-  font-weight: normal;
-  font-size: 14px;
-  letter-spacing: normal;
-}
-
-button:hover {
-  background: #789fc9;
-}
-
 .empty {
   color: #777;
-  text-align: center;
   padding: 30px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 500px) {
   .AllPosts {
     grid-template-columns: 1fr;
   }

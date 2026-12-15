@@ -1,5 +1,5 @@
-# WAD 2026 HW 3
-Web Application Development, Group X
+# WAD 2026 HW 4
+Web Application Development, Group 5
 
 Team members:
 1. Siim Ilison
